@@ -25,6 +25,7 @@ type ExecFileSyncLike = (
     timeout: number;
     detached?: true;
     stdio?: ["ignore", "pipe", "ignore"];
+    env?: NodeJS.ProcessEnv;
   },
 ) => string;
 
@@ -289,12 +290,14 @@ export type ShellEnvironmentReader = (
   shell: string,
   names: ReadonlyArray<string>,
   execFile?: ExecFileSyncLike,
+  env?: NodeJS.ProcessEnv,
 ) => Partial<Record<string, string>>;
 
 export const readEnvironmentFromLoginShell: ShellEnvironmentReader = (
   shell,
   names,
   execFile = NodeChildProcess.execFileSync,
+  env,
 ) => {
   if (names.length === 0) {
     return {};
@@ -307,6 +310,9 @@ export const readEnvironmentFromLoginShell: ShellEnvironmentReader = (
     timeout: 5000,
     detached: true,
     stdio: ["ignore", "pipe", "ignore"],
+    // A headless launch can lack HOME until the caller repairs its env; the
+    // shell needs it to find its startup files ($HOME/.zprofile, ~/.config/fish).
+    ...(env ? { env } : {}),
   });
 
   const environment: Partial<Record<string, string>> = {};
