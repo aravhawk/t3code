@@ -120,6 +120,33 @@ describe("parsePullRequestReference", () => {
     expect(parsePullRequestReference("gh pr checkout 42")).toBe("42");
   });
 
+  it.each([
+    ["gh pr co 42", "42"],
+    ["gh pr co #42", "42"],
+    ["  GH PR CO 42  ", "42"],
+    ["gh pr co https://github.com/acme/web/pull/42", "https://github.com/acme/web/pull/42"],
+  ])("accepts the gh pr co alias: %s", (input, expected) => {
+    expect(parsePullRequestReference(input)).toBe(expected);
+  });
+
+  it("resolves a pasted gh pr co number against the thread project", () => {
+    expect(
+      resolveLinkPullRequestInput({ reference: "gh pr co 42", project, hasProject: () => true }),
+    ).toEqual({
+      link: {
+        host: "github.com",
+        repository: "acme/web",
+        number: 42,
+        url: "https://github.com/acme/web/pull/42",
+      },
+    });
+  });
+
+  it("rejects gh pr co without a reference", () => {
+    expect(parsePullRequestReference("gh pr co")).toBeNull();
+    expect(parsePullRequestReference("gh pr cohort 42")).toBeNull();
+  });
+
   it("accepts glab mr checkout commands with raw numbers", () => {
     expect(parsePullRequestReference("glab mr checkout 42")).toBe("42");
   });

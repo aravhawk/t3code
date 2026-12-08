@@ -16,7 +16,8 @@ import {
   isChangeRequestPath,
 } from "@t3tools/source-control-core/client/definition";
 
-const CHECKOUT_COMMAND = /^gh\s+pr\s+checkout\s+(.+)$/i;
+// `co` is gh's built-in alias for `pr checkout`.
+const CHECKOUT_COMMAND = /^gh\s+pr\s+(?:checkout|co)\s+(.+)$/i;
 const CHANGE_REQUEST_REFERENCE =
   /^https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/pull\/(\d+)(?:[/?#].*)?$/i;
 
